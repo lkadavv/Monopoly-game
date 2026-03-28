@@ -1,0 +1,150 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body, html {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: #CDE6D0; 
+    display: flex;
+    justify-content: center; 
+    align-items: center;     
+}
+
+.game-board {
+    position: relative;
+    width: min(95vw, 95vh);
+    aspect-ratio: 1 / 1;
+    background-image: url('monoly_board.png');
+    background-size: cover;
+    background-position: center;
+    
+    display: grid;
+    grid-template-columns: 1.6fr repeat(9, 1fr) 1.6fr;
+    grid-template-rows: 1.6fr repeat(9, 1fr) 1.6fr;
+    
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+
+.left-sidebar{
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.players-panel {
+    width: 300px; 
+    height: auto;
+    max-height: 80vh;
+    background: rgb(132, 167, 138); 
+    padding: 20px;
+    border-radius: 20px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.player-card {
+    font-family: 'Arial', sans-serif; 
+    font-size: 1.2rem;
+    letter-spacing: 1px;
+    font-weight: 600;
+    color: #e5ede3;
+    padding: 5px 0;
+}
+.events-container {
+    background: linear-gradient(to bottom, #5e8365 40px, rgb(132, 167, 138) 40px);
+    width: 300px; 
+    max-height: 40vh; 
+    border-radius: 20px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.events-panel {    
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-top: 40px; 
+    flex-grow: 1; 
+    
+    padding: 20px;
+    overflow-y: auto; 
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: white transparent;
+}
+
+.events-panel::-webkit-scrollbar {
+    width: 6px;
+}
+.events-panel::-webkit-scrollbar-thumb {
+    background-color: rgba(255, 255, 255, 0.5);
+    border-radius: 10px;
+}
+.event-card {
+
+    font-family: 'Arial', sans-serif; 
+    color: #e5ede3;
+}
+
+.player-token {
+    width: 3vmin; 
+    height: 3vmin;
+    border-radius: 50%;
+    bottom: 5%;
+    border: 1px solid white;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+    z-index: 5;
+    justify-self: center;
+    align-self: center;
+}
+
+.card-modal {
+    position: fixed; /* Фіксуємо відносно вікна браузера */
+    top: 50%;        /* Зміщуємо верхню межу на половину висоти екрана */
+    left: 50%;
+    width: 300px;
+    max-width: 80vw;
+    background: white;
+    border: 5px solid #ffffff;
+    z-index: 1000;
+    text-align: center;
+    display: flex;         
+    transform: translate(-50%, -50%);    justify-content: center;
+    align-items: center;
+    padding: 30px 20px;
+    border-radius: 20px;
+    box-shadow: 5px 5px 10px #5e8365;
+    font-family: 'Arial', sans-serif; 
+
+}
+
+#chance-button{
+    cursor: pointer;
+    color:#ffffff;
+    font-family: 'Arial', sans-serif; 
+    font-size: 1rem;
+    font-weight: 600;
+    border-radius: 7px;
+    padding: 5px 10px;
+    margin: 10px;
+    background-color: #ffffff;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translate(-50%, -60%); }
+    to { opacity: 1; transform: translate(-50%, -50%); }
+}
+.card-modal {
+    animation: fadeIn 0.3s ease-out;
+}

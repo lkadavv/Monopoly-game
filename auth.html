@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Authorisation</title>
+    <link rel="stylesheet" href="auth.css">
+</head>
+<body>
+    <div class ="background-pic"></div>
+    <div class="wrapper">
+        <form id="auth-form">
+            <h1>Monopolists</h1>
+            <div id="input-container"></div>
+            <button type = "button" class = "addBtn">+</button>
+            <button type = "button" class = "playBtn">Play</button>
+        </form>
+    </div>
+    <div id="modal-overlay" class="modal-overlay">
+        <div class="modal-content">
+            <p id="modal-message">Delete Player?</p>
+            <div class="modal-buttons">
+                <button id="modal-cancel">Cancel</button>
+                <button id="modal-confirm">Delete</button>
+            </div>
+        </div>
+    </div>
+    
+    <script type="module" src="./auth.ts"></script>
+</body>
+</html>

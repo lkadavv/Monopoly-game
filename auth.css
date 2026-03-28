@@ -1,0 +1,209 @@
+@import url('https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Poiret+One&display=swap');
+html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Indie Flower';
+    font-weight: bold;
+}
+h1 {
+    font-family: 'Luckiest Guy', cursive;
+    letter-spacing: 2px;
+    color: #ffffff;
+}
+.background-pic{
+    background-image: url(monoly_board.png);
+    position: fixed;
+    width: 100vw;
+    height: 100vh;
+    background-position: center;
+    z-index: -1;
+    position: fixed;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-color: #CDE6D0;
+    filter: blur(3px);
+}
+
+#auth-form {
+    display: flex;
+    flex-direction: column; /* Елементи один під одним */
+    align-items: center;    /* Центрує кнопку та інпути по горизонталі */
+    width: 100%;           /* Щоб форма займала всю ширину wrapper */
+}
+.wrapper{
+    width: 420px;
+    background: rgb(242, 160, 174);
+    border-radius: 20px;
+    padding:  30px;
+}
+
+.player-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;          /* Відстань між квадратом та інпутом */
+    margin-bottom: 10px;
+    width: 100%;
+}
+
+.player-input {
+    flex-grow: 1;     
+    height: 40px;    
+    padding: 0 15px;
+    border: 1px solid rgb(189, 138, 147);
+    border-radius: 10px;
+    font-family: 'Poiret One';
+    font-weight: 700;
+    font-size: 18px;
+    color: rgb(189, 138, 147);
+}
+.color-box {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px; /* Трохи заокруглені кути */
+    border: 1px solid rgb(189, 138, 147);
+    flex-shrink: 0;     /* Щоб квадрат не стискався */
+}
+.player-input::placeholder {
+    color: rgb(189, 138, 147);
+}
+#input-container {
+    width: 100%;
+}
+.player-input:focus {
+    outline: none; 
+}
+.addBtn{
+    cursor: pointer;
+    width: 40px;
+    height: 40px;
+    background-color: transparent;   
+    border: 2px solid #ffffff;
+    color: rgb(255, 255, 255);
+    font-style: bold;
+    font-size: 33px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    justify-content: center;
+    display: flex;
+    align-items: center;
+    align-self: flex-start;
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    position: relative;
+    overflow: hidden;display: grid;
+    place-items: center; /* Центрує вміст і по вертикалі, і по горизонталі */
+    padding: 0;
+    line-height: 0;
+    
+}
+.addBtn:hover {
+    background-color: #ffffff;
+    color: pink; /* Колір тексту стає рожевим, як фон врапера */
+    box-shadow: 0 0 15px rgba(255, 255, 255, 0.5);
+}
+@keyframes bounceIn {
+    0% {
+        opacity: 0;
+        transform: scale(0.3);
+    }
+    70% {
+        transform: scale(1.05);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.player-row {
+    animation: bounceIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.addBtn:active {
+    transform: scale(0.8);
+}
+
+.playBtn {
+    cursor: pointer;
+    background-color: #ffffff;
+    color: #333;
+    border: none;
+    border-radius: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 50px;
+    width: 180px;
+    font-weight: 700;
+    font-size: 24px;
+    transition: all 0.4s ease;
+    position: relative;
+    top: 0;
+    color: rgb(189, 138, 147);
+    font-family: 'Roboto';
+
+}
+
+.playBtn:hover {
+    background-color: #f8f8f8;
+    transform: translateY(-3px); /* Кнопка піднімається */
+}
+
+.playBtn:active {
+    transform: translateY(2px); /* Кнопка вдавлюється */
+}
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    display: none; /* Приховано за замовчуванням */
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    backdrop-filter: blur(5px);
+}
+
+.modal-content {
+    background: white;
+    padding: 15px;
+    border-radius: 20px;
+    text-align: center;
+    width: 300px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    animation: modalBounce 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    font-family: 'Roboto';
+
+}
+
+.modal-buttons {
+    display: flex;
+    justify-content: space-around;
+    margin-top: 20px;
+}
+
+.modal-buttons button {
+    padding: 10px 20px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.2s;
+}
+
+#modal-cancel { background: #15a231; color: white; }
+#modal-cancel:hover { background: #15a231; transform: scale(1.05); }
+#modal-confirm { background: #d51b1b; color: white; }
+
+#modal-confirm:hover { background: #d51b1b; transform: scale(1.05); }
+
+@keyframes modalBounce {
+    from { transform: scale(0.7); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
