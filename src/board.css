@@ -18,7 +18,7 @@ body, html {
     position: relative;
     width: min(95vw, 95vh);
     aspect-ratio: 1 / 1;
-    background-image: url('monoly_board.png');
+    background-image: url('pictures/monoly_board.png');
     background-size: cover;
     background-position: center;
     
