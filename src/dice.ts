@@ -7,6 +7,9 @@ export class DiceManager {
 
         const r1 = Math.floor(Math.random() * 6) + 1;
         const r2 = Math.floor(Math.random() * 6) + 1;
+       // const r1 =3;
+        //const r2 =4;
+
         const isDouble = (r1 === r2);
 
         this.animate(this.dice1, r1);

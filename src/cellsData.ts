@@ -1,14 +1,18 @@
-export const boardCells: Record<number, { 
-    name: string, 
-    price: number, 
-    type: 'property'  | 'railway'  | 'go' | 'chance' | 'community' | 'jail' | 'parking',
-    city?: string 
-}> = {
+export interface ICell {
+    name: string;
+    price: number;
+    type: "property" | "railway" | "go" | "chance" | "community" | "jail" | "parking" | "business";
+    city?: string;
+    ownerIndex?: number; 
+    houses?: number;
+}
+
+export const boardCells: Record<number, ICell> = {
     0: { name: "START", price: 0, type: 'go' },
     1: { name: "Водонапірна Вежа", price: 90, type: 'property', city: "Житомир" },
     2: { name: "Community Chest", price: 0, type: 'community' },
     3: { name: "Замкова Гора", price: 100, type: 'property', city: "Житомир" },
-    4: { name: "АТБ", price: 200, type: 'property'},
+    4: { name: "АТБ", price: 200, type: 'business'},
     5: { name: "УЗ: Харків-Чернівці", price: 200, type: 'railway' },
     6: { name: "Білий Лотос", price: 120, type: 'property', city: "Черкаси" },
     7: { name: "Chance", price: 0, type: 'chance' },
@@ -18,7 +22,7 @@ export const boardCells: Record<number, {
 
     10: { name: "Jail", price: 0, type: 'jail' },
     11: { name: "Бульвар Шевченка", price: 150, type: 'property', city: "Запоріжжя" },
-    12: { name: "Запоріжсталь", price: 150, type: 'property'},
+    12: { name: "Запоріжсталь", price: 150, type: 'business'},
     13: { name: "Запорізький Дуб", price: 175, type: 'property', city: "Запоріжжя" },
     14: { name: "Запорізька Січ", price: 200, type: 'property', city: "Запоріжжя" },
     15: { name: "УЗ: Київ-Львів", price: 200, type: 'railway' },
@@ -35,7 +39,7 @@ export const boardCells: Record<number, {
     25: { name: "УЗ: Дніпро-Рахів", price: 200, type: 'railway' },
     26: { name: "Ринок Привоз", price: 345, type: 'property', city: "Одеса" },
     27: { name: "Театр Опери та Балету", price: 350, type: 'property', city: "Одеса" },
-    28: { name: "ДТЕК", price: 200, type: 'property' },
+    28: { name: "ДТЕК", price: 200, type: 'business' },
     29: { name: "Аркадія", price: 375, type: 'property', city: "Одеса" },
 
     30: { name: "Go to Jail", price: 0, type: 'jail' },
@@ -46,6 +50,6 @@ export const boardCells: Record<number, {
     35: { name: "УЗ: Київ-Вінниця", price: 200, type: 'railway' },
     36: { name: "Chance", price: 0, type: 'chance' },
     37: { name: "KПI ім. Ігоря Сікорського", price: 500, type: 'property', city: "Київ" },
-    38: { name: "Nova Poshta", price: 150, type: 'property' },
+    38: { name: "Nova Poshta", price: 150, type: 'business' },
     39: { name: "Хрещатик", price: 550, type: 'property', city: "Київ" }
 };

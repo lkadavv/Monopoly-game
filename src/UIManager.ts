@@ -1,4 +1,6 @@
 import { Player } from './player';
+import { boardCells } from './cellsData'; 
+import houseImg from './pictures/house.jpg';
 
 export class UIManager {
     private statsContainer = document.getElementById('players-stats') as HTMLElement;
@@ -9,6 +11,41 @@ export class UIManager {
     private cardDisplay = document.getElementById('card-display');
     private cardText = document.getElementById('card-text');
     private cardButton = document.getElementById('chance-button');
+
+
+    createCellsUI() {
+        if (!this.board) return;
+    
+        // Очищуємо старі клітинки, якщо вони були
+        const existingCells = this.board.querySelectorAll('.cell');
+        existingCells.forEach(c => c.remove());
+    
+        for (let i = 0; i < 40; i++) {
+            const cellData = boardCells[i];
+            const cellEl = document.createElement('div');
+            cellEl.className = 'cell';
+            cellEl.setAttribute('data-index', i.toString());
+            cellEl.setAttribute('data-type', cellData!.type);
+            
+            // Розрахунок позиції в сітці (Grid)
+            let col, row;
+            if (i <= 10) { // Нижня сторона (справа наліво)
+                row = 11; col = 11 - i;
+            } else if (i <= 20) { // Ліва сторона (знизу вгору)
+                col = 1; row = 11 - (i - 10);
+            } else if (i <= 30) { // Верхня сторона (зліва направо)
+                row = 1; col = 1 + (i - 20);
+            } else { // Права сторона (зверху вниз)
+                col = 11; row = 1 + (i - 30);
+            }
+    
+            cellEl.style.gridColumn = String(col);
+            cellEl.style.gridRow = String(row);
+    
+            this.board.appendChild(cellEl);
+        }
+    }
+    
 
     renderPlayerCards(players: Player[]) {
         if (!this.statsContainer) return;
@@ -150,5 +187,33 @@ export class UIManager {
         this.cardDisplay.style.borderColor = color; 
         this.cardButton.style.backgroundColor = color;
         this.cardDisplay.style.display = 'block';
+    }
+
+    drawHouse(cellIndex: number, count: number) {
+        const cell = document.querySelector(`.cell[data-index="${cellIndex}"]`);
+        if (!cell) return;
+    
+        let houseContainer = cell.querySelector('.house-container') as HTMLElement;
+        if (!houseContainer) {
+            houseContainer = document.createElement('div');
+            houseContainer.className = 'house-container';
+            cell.appendChild(houseContainer);
+        }
+    
+        houseContainer.innerHTML = '';
+    
+        if (count === 5) {
+            const img = document.createElement('img');
+            img.src = 'pictures/hotel.png';
+            img.className = 'hotel-icon'; 
+            houseContainer.appendChild(img);
+        } else {
+            for (let i = 0; i < count; i++) {
+                const img = document.createElement('img');
+                img.src = houseImg;
+                img.className = 'house-icon';
+                houseContainer.appendChild(img);
+            }
+        }
     }
 }

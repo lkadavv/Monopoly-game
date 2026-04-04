@@ -1,7 +1,7 @@
 export class Player {
     public balance: number = 1500;
     public position: number = 0;
-
+    public properties: any[] = [];
 
     constructor(
         public readonly id: number,
@@ -11,4 +11,12 @@ export class Player {
         public inJail: boolean
         
     ) {}
+
+    addProperty(cell: any) {
+        this.properties.push(cell);
+    }
+
+    canAfford(amount: number): boolean {
+        return this.balance >= amount;
+    }
 }

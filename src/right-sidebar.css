@@ -224,3 +224,46 @@ h2{
 .disagree:hover{
     background-color: #a40707;
 }
+
+.house-container {
+    display: flex;
+    justify-content: center;
+    gap: 2px;
+    width: 100%;
+    position: absolute;
+    top: 2px; 
+    pointer-events: none; 
+}
+
+.house-icon {
+    width: 15px;
+    height: 15px;
+}
+
+.hotel-icon {
+    width: 20px;
+    height: 20px;
+}
+/* Тільки для клітинок з типом property */
+.game-board.selecting-mode .cell[data-type="property"] {
+    cursor: pointer !important;
+    position: relative;
+}
+
+/* Підсвітка ТІЛЬКИ для property */
+.game-board.selecting-mode .cell[data-type="property"]:hover {
+    box-shadow: inset 0 0 20px rgba(76, 175, 80, 0.7) !important; /* Зелена підсвітка */
+    outline: 2px solid #1fb819;
+}
+
+/* Для всіх інших типів (шанс, залізниця, старт) курсор буде звичайним або crosshair */
+.game-board.selecting-mode .cell:not([data-type="property"]) {
+    cursor: default;
+    pointer-events: none; /* Це повністю вимкне можливість кліку по них у цьому режимі */
+}
+
+.log-error {
+    color: #e9162d;
+    font-weight: bold;
+}
+
