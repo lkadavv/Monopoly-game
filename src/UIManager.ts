@@ -1,6 +1,6 @@
 import { Player } from './player';
 import { boardCells } from './cellsData'; 
-import houseImg from './pictures/house.jpg';
+import houseImage from './house.jpg';
 
 export class UIManager {
     private statsContainer = document.getElementById('players-stats') as HTMLElement;
@@ -16,7 +16,6 @@ export class UIManager {
     createCellsUI() {
         if (!this.board) return;
     
-        // Очищуємо старі клітинки, якщо вони були
         const existingCells = this.board.querySelectorAll('.cell');
         existingCells.forEach(c => c.remove());
     
@@ -27,15 +26,14 @@ export class UIManager {
             cellEl.setAttribute('data-index', i.toString());
             cellEl.setAttribute('data-type', cellData!.type);
             
-            // Розрахунок позиції в сітці (Grid)
             let col, row;
-            if (i <= 10) { // Нижня сторона (справа наліво)
+            if (i <= 10) { 
                 row = 11; col = 11 - i;
-            } else if (i <= 20) { // Ліва сторона (знизу вгору)
+            } else if (i <= 20) { 
                 col = 1; row = 11 - (i - 10);
-            } else if (i <= 30) { // Верхня сторона (зліва направо)
+            } else if (i <= 30) {
                 row = 1; col = 1 + (i - 20);
-            } else { // Права сторона (зверху вниз)
+            } else { 
                 col = 11; row = 1 + (i - 30);
             }
     
@@ -49,8 +47,7 @@ export class UIManager {
 
     renderPlayerCards(players: Player[]) {
         if (!this.statsContainer) return;
-        this.statsContainer.innerHTML = ''; // Очищуємо старі дані
-    
+        this.statsContainer.innerHTML = ''; 
         players.forEach(player => {
             const playerDiv = document.createElement('div');
             playerDiv.className = 'player-card';
@@ -76,19 +73,25 @@ export class UIManager {
         eventDiv.className = 'event-card';
         
         eventDiv.innerHTML = `
-            <div style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
-                <span style="font-weight: bold;">${name}</span>
-                <span style="color: #eee; font-size: 0.9rem;">${message}</span>
-            </div>
+           <div style="display: flex; align-items: flex-start; width: 100%; margin-bottom: 8px;">
+            <span style="
+                font-weight: bold; 
+                color: #e5ede3; 
+                display: inline-block; 
+                min-width: 90px; 
+                margin-right: 15px;
+                flex-shrink: 0;
+            ">${name}:</span>
+            <span style="color: #e5ede3; line-height: 1.3; word-break: break-word;">${message}</span>
+        </div>
         `;
     
         this.eventsContainer.prepend(eventDiv);
     }
-
-        
+   
     createOwnerMarker(cellIndex: number, playerIndex: number, color: string, pos: { col: number, row: number }) {
         const board = document.querySelector('.game-board');
-        if (!this.board) return;
+        if (!board) return;
 
         const marker = document.createElement('div');
         marker.style.gridColumn = String(pos.col);
@@ -98,30 +101,49 @@ export class UIManager {
         marker.id = `owner-marker-${cellIndex}`;
 
         const line = document.createElement('div');
-        line.style.position = 'absolute';
         line.style.backgroundColor = color;
+        line.className = 'owner-line';
+        line.style.position = 'absolute';
+        line.style.display = 'flex';
+        line.style.justifyContent = 'center';
+        line.style.alignItems = 'center';
+        line.style.gap = '2px';
 
-        const thickness = '6px';
+        const thickness = '15px';
+        const offset = '14px';
         
         if (cellIndex < 10) { 
             line.style.width = '100%'; 
             line.style.height = thickness; 
-            line.style.bottom = '0'; 
+            line.style.bottom = `-${offset}`; 
         } else if (cellIndex < 20) { 
             line.style.width = thickness; 
             line.style.height = '100%'; 
-            line.style.left = '0'; 
+            line.style.left = `-${offset}`; 
         } else if (cellIndex < 30) { 
             line.style.width = '100%'; 
             line.style.height = thickness; 
-            line.style.top = '0'; 
+            line.style.top = `-${offset}`; 
         } else { 
             line.style.width = thickness; 
             line.style.height = '100%'; 
-            line.style.right = '0'; 
+            line.style.right = `-${offset}`; 
         }
+
+        const houseContainer = document.createElement('div');
+        houseContainer.className = 'house-container';
+        line.appendChild(houseContainer);
         marker.appendChild(line);
-        this.board.appendChild(marker);
+        board.appendChild(marker);
+    }
+
+    removeOwnerMarker(cellIndex: number) {
+        const marker = document.getElementById(`owner-marker-${cellIndex}`);
+        if (marker) {
+            marker.remove();
+        } else {
+            console.warn(`Маркер для клітинки ${cellIndex} не знайдено`);
+        }
     }
 
     updateUIBalances(balances: number[]) {
@@ -157,7 +179,6 @@ export class UIManager {
             token.id = `token-${index}`;
             token.style.backgroundColor = player.color;
             
-            // Використовуємо передані початкові координати
             token.style.gridColumn = String(startPos.col);
             token.style.gridRow = String(startPos.row);
             
@@ -190,29 +211,23 @@ export class UIManager {
     }
 
     drawHouse(cellIndex: number, count: number) {
-        const cell = document.querySelector(`.cell[data-index="${cellIndex}"]`);
-        if (!cell) return;
+        const marker = document.getElementById(`owner-marker-${cellIndex}`);
+        if (!marker) return;
     
-        let houseContainer = cell.querySelector('.house-container') as HTMLElement;
-        if (!houseContainer) {
-            houseContainer = document.createElement('div');
-            houseContainer.className = 'house-container';
-            cell.appendChild(houseContainer);
-        }
+        const houseContainer = marker.querySelector('.house-container') as HTMLElement;
+        if (!houseContainer) return;
     
         houseContainer.innerHTML = '';
     
         if (count === 5) {
-            const img = document.createElement('img');
-            img.src = 'pictures/hotel.png';
-            img.className = 'hotel-icon'; 
-            houseContainer.appendChild(img);
+            const hotel = document.createElement('div');
+            hotel.className = 'hotel-shape';
+            houseContainer.appendChild(hotel);
         } else {
             for (let i = 0; i < count; i++) {
-                const img = document.createElement('img');
-                img.src = houseImg;
-                img.className = 'house-icon';
-                houseContainer.appendChild(img);
+                const house = document.createElement('div');
+                house.className = 'house-shape';
+                houseContainer.appendChild(house);
             }
         }
     }

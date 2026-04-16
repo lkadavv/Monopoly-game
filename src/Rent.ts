@@ -1,4 +1,6 @@
 //Стратегія
+import { BankruptcyManager } from './BankruptcyManager';
+
 interface RentCalculator {
     calculate(cell: any, owner: any): number;
 }
@@ -26,13 +28,19 @@ class BusinessRentStrategy implements RentCalculator {
     }
 }
 export class Rent {
+    
     private strategies: Record<string, RentCalculator> = {
         'property': new HouseRentStrategy(),
         'railway': new RailwayRentStrategy(),
         'business': new BusinessRentStrategy()
     };
+    private bankruptcyManager: BankruptcyManager;
 
-    constructor(private players: any[], private ui: any) {}
+
+    constructor(private players: any[], private ui: any, private game: any) {
+        this.bankruptcyManager = new BankruptcyManager(this.game, this.ui);
+    }
+
 
     public payingRent(player: any, cell: any) {
         if (cell.ownerIndex === undefined || cell.ownerIndex === player.index) return;
@@ -54,7 +62,15 @@ export class Rent {
             this.ui.updateUIBalances(this.players.map((p: any) => p.balance));
             this.ui.addToLog(tenant.name, `сплатив ${amount} грн ${owner.name}`);
         } else {
-            this.ui.addToLog(tenant.name, `не має грошей на оренду (${amount} грн)!`);
+            tenant.balance -= amount; 
+            owner.balance += amount; 
+    
+            this.ui.updateUIBalances(this.players.map((p: any) => p.balance));
+            this.ui.addToLog(tenant.name, `не має достатньо коштів для сплати оренди!`);
+    
+            if (this.bankruptcyManager) {
+                this.bankruptcyManager.checkFinancialCrisis(tenant.index, amount);
+            }
         }
     }
 }

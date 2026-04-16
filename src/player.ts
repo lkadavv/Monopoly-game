@@ -2,6 +2,8 @@ export class Player {
     public balance: number = 1500;
     public position: number = 0;
     public properties: any[] = [];
+    public bankruptcyTimer: number = 0;
+    public isBankrupt: boolean = false;
 
     constructor(
         public readonly id: number,

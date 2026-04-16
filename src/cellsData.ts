@@ -3,7 +3,7 @@ export interface ICell {
     price: number;
     type: "property" | "railway" | "go" | "chance" | "community" | "jail" | "parking" | "business";
     city?: string;
-    ownerIndex?: number; 
+    ownerIndex?: number | undefined; 
     houses?: number;
 }
 

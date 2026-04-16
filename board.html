@@ -20,6 +20,10 @@
         <div class="board-container"></div>
 
         <div class="right-sidebar">
+            <div class="save-controls">
+                <button id="save-btn" class="control-btn">Зберегти</button>
+                <button id="load-btn" class="control-btn">Завантажити</button>
+            </div>
             <div class="container-1">
                 <div class="dice-wrapper"> 
                     <div id="dice1" class="dice">
@@ -56,9 +60,22 @@
                     <button class="disagree">Ні</button>
                 </div>
             </div>
+            <div id="deal-window" class="modal-overlay" style="display: none;">
+                <div class="modal-content">
+                    <h2>Пропозиція угоди</h2>
+                    <div id="deal-text">
+                        </div>
+                    <div class="modal-buttons">
+                        <button id="confirm-deal-btn" class="agree">Прийняти</button>
+                        <button id="cancel-deal-btn" class="disagree">Відхилити</button>
+                    </div>
+                </div>
+            </div>
             <div class="game-controls">
                 <button id="buyHouseBtn" class="control-btn">Купити дім</button>
                 <button id="sellHouseBtn" class="control-btn">Продати дім</button>
+                <button id="sellPropertyBtn"class="control-btn">Продати поле</button>
+                <button id="dealBtn"class="control-btn">Укласти угоду</button>
                 <button id="endTurnBtn" class="control-btn">Передати хід</button>
             </div>
         </div>     
