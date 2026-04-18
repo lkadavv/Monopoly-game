@@ -1,19 +1,19 @@
 import type { ICommand } from './ICommand.js';
 import { UIManager } from './UIManager.js';
 import { Player } from './player.js';
+import { BoardService } from './boardFacade/BoardService.js';
 
 export class ExchangeCommand implements ICommand {
     constructor(
         private ui: UIManager,
         private players: Player[],
-        private boardCells: Record<number, any>,
+        private boardService: BoardService,
         private data: {
             senderIdx: number;
             receiverIdx: number;
             offeredCellIdx: number;
             requestedCellIdx: number;
         },
-        private getGridPos: (idx: number) => { col: number; row: number }
     ) {}
 
     execute(): void {
@@ -21,11 +21,14 @@ export class ExchangeCommand implements ICommand {
         const sender = this.players[senderIdx];
         const receiver = this.players[receiverIdx];
 
-        // 1. Логічна зміна власника в масиві даних
-        this.boardCells[offeredCellIdx].ownerIndex = receiverIdx;
-        this.boardCells[requestedCellIdx].ownerIndex = senderIdx;
+       const offeredCell = this.boardService.getCell(offeredCellIdx);
+       const requestedCell = this.boardService.getCell(requestedCellIdx);
 
-        // 2. Оновлення візуальної частини (UI)
+        if (!offeredCell || ! requestedCell) return;
+
+        offeredCell.ownerIndex = receiverIdx;
+        requestedCell.ownerIndex = senderIdx;
+
         this.ui.removeOwnerMarker(offeredCellIdx);
         this.ui.removeOwnerMarker(requestedCellIdx);
 
@@ -33,15 +36,15 @@ export class ExchangeCommand implements ICommand {
             offeredCellIdx, 
             receiverIdx, 
             receiver!.color, 
-            this.getGridPos(offeredCellIdx)
+            this.boardService.getPosition(offeredCellIdx)
         );
         this.ui.createOwnerMarker(
             requestedCellIdx, 
             senderIdx, 
             sender!.color, 
-            this.getGridPos(requestedCellIdx)
+            this.boardService.getPosition(requestedCellIdx)
         );
 
-        this.ui.addToLog("УГОДА", `Успішно: ${sender!.name} виміняв ${this.boardCells[requestedCellIdx].name} у ${receiver!.name}`);
+        this.ui.addToLog("УГОДА", `Успішно: ${sender!.name} виміняв $${requestedCell.name} у ${receiver!.name}`);
     }
 }

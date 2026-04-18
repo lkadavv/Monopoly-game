@@ -1,6 +1,9 @@
+import type { IPlayerObserver } from './IObserver.js';
 export class Player {
-    public balance: number = 1500;
-    public position: number = 0;
+    private observers: IPlayerObserver[] = [];
+
+    private _balance: number = 1500;
+    private _position: number = 0;
     public properties: any[] = [];
     public bankruptcyTimer: number = 0;
     public isBankrupt: boolean = false;
@@ -14,11 +17,25 @@ export class Player {
         
     ) {}
 
-    addProperty(cell: any) {
-        this.properties.push(cell);
+    public attach(observer: IPlayerObserver) {
+        this.observers.push(observer);
     }
 
-    canAfford(amount: number): boolean {
-        return this.balance >= amount;
+    get balance(): number { return this._balance; }
+    set balance(value: number) {
+        this._balance = value;
+        this.notify();
+    }
+
+    get position(): number { return this._position; }
+    set position(value: number) {
+        this._position = value;
+        this.notify();
+    }
+
+    private notify() {
+        this.observers.forEach(obs => 
+            obs.update(this._balance, this._position, this.name, this.id)
+        );
     }
 }

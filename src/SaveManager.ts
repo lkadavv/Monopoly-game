@@ -6,12 +6,11 @@ export class SaveManager {
     constructor(private game: any) {}
 
     public saveGame() {
-        const cellsArray = Object.values(boardCells); 
-    
+        const cells = this.game.boardService.getAllCells();
         const gameState = {
             players: this.game.players,
             currentPlayerIndex: this.game.currentPlayerIndex,
-            cellsData: cellsArray.map((cell: any) => ({
+            cellsData: cells.map((cell: any) => ({
                 ownerIndex: cell.ownerIndex,
                 houses: cell.houses,
                 isMortgaged: cell.isMortgaged

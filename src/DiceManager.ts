@@ -1,3 +1,5 @@
+import { SoundProxy } from './SoundProxy';
+
 export class DiceManager {
     private dice1 = document.getElementById('dice1');
     private dice2 = document.getElementById('dice2');
@@ -7,8 +9,8 @@ export class DiceManager {
 
         const r1 = Math.floor(Math.random() * 6) + 1;
         const r2 = Math.floor(Math.random() * 6) + 1;
-       //const r1 =4;
-        //const r2 =4;
+       //const r1 =1;
+       // const r2 =2;
 
         const isDouble = (r1 === r2);
 
@@ -22,6 +24,7 @@ export class DiceManager {
 
     private animate(dice: HTMLElement | null, value: number) {
         if (!dice) return;
+        SoundProxy.getInstance().playSound('dices');
         dice.style.animation = 'rolling 1s';
         
         setTimeout(() => {

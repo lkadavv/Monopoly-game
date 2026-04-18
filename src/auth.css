@@ -16,7 +16,7 @@ h1 {
     color: #ffffff;
 }
 .background-pic{
-    background-image: url(pictures/monoly_board.png);
+    background-image: url(./assets/pictures/monoly_board.png);
     position: fixed;
     width: 100vw;
     height: 100vh;

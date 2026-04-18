@@ -1,12 +1,14 @@
-import { HousePricingContext } from './HousePriceLogic';
+import { HousePriceLogic } from './HousePriceLogic';
+import { BoardService } from './boardFacade/BoardService'
 
 export class HouseManager {
-    static canBuild(playerIndex: number, targetCell: any, allCells: any[]): { success: boolean; msg?: string } {
-        const groupCells = allCells.filter(c => c.city === targetCell.city);
-        
-        const ownsAll = groupCells.every(c => c.ownerIndex === playerIndex);
-        if (!ownsAll) return { success: false, msg: "Зберіть усі картки міста!" };
-    
+    static canBuild(playerIndex: number, targetCell: any, boardService: BoardService): { success: boolean; msg?: string } {
+
+        if (!boardService.ownsFullCity(targetCell.city, playerIndex)) {
+            return { success: false, msg: "Зберіть усі картки міста!" };
+        }
+
+        const groupCells = boardService.getCityGroup(targetCell.city)
         const currentHouses = targetCell.houses || 0;
         if (currentHouses >= 5) return { success: false, msg: "Тут уже максимум будинків!" };
     
@@ -14,26 +16,26 @@ export class HouseManager {
     
         if (currentHouses > minHousesInGroup) {
             return { 
-                success: false, 
-                msg: `Будуйте рівномірно!` 
+                success: false, msg: `Будуйте рівномірно!` 
             };
         }
     
         return { success: true };
     }
 
-    static canSell(playerIndex: number, targetCell: any, allCells: any[]): { success: boolean; msg?: string} {
+    static canSell(playerIndex: number, targetCell: any, boardService: BoardService): { success: boolean; msg?: string} {
+        
         if (targetCell.houses <= 0) return { success: false, msg: "Тут немає будинків!" };
     
         if (targetCell.ownerIndex !== playerIndex) {
             return { success: false, msg: "Це не ваша власність!" };
         }
     
-        const groupCells = allCells.filter(c => c.city === targetCell.city);
-        const maxHouses = Math.max(...groupCells.map(c => c.houses));
+        const groupCells = boardService.getCityGroup(targetCell.city);
+        const maxHouses = Math.max(...groupCells.map(c => c.houses ?? 0));
         
         if (targetCell.houses < maxHouses) {
-            return { success: false, msg: "Продавайте будинки рівномірно (зменшуйте там, де їх найбільше)!" };
+            return { success: false, msg: "Продавайте будинки рівномірно!" };
         }
     
         return { success: true };

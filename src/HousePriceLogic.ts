@@ -7,7 +7,7 @@ class LeftSidePrice implements PricingStrategy { getHousePrice() { return 100; }
 class TopSidePrice implements PricingStrategy { getHousePrice() { return 150; } }
 class RightSidePrice implements PricingStrategy { getHousePrice() { return 200; } }
 
-export class HousePricingContext {
+export class HousePriceLogic {
     private static strategies: Record<number, PricingStrategy> = {
         0: new BottomSidePrice(), 
         1: new LeftSidePrice(),  

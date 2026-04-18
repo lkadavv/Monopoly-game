@@ -1,17 +1,42 @@
 import { Player } from './player';
-import { boardCells } from './cellsData'; 
-import houseImage from './house.jpg';
+import { BoardService } from './boardFacade/BoardService'; 
+import type { IPlayerObserver } from './IObserver.js';
+import { SoundProxy } from './SoundProxy.js';
 
-export class UIManager {
+export class UIManager implements IPlayerObserver {
     private statsContainer = document.getElementById('players-stats') as HTMLElement;
     private eventsContainer = document.getElementById('events-stats');
-    private buyingWindow = document.querySelector('.container-2') as HTMLElement;
-    private jailWindow = document.querySelector('.container-jail') as HTMLElement;
     private board = document.querySelector('.game-board');
     private cardDisplay = document.getElementById('card-display');
     private cardText = document.getElementById('card-text');
     private cardButton = document.getElementById('chance-button');
+    private boardService: BoardService;
 
+    constructor(boardService: BoardService) {
+        this.boardService = boardService;
+    }
+
+
+    public update(balance: number, position: number, name: string, id: number): void {
+        const card = document.getElementById(`card-player-${id}`);
+        if (!card) return;
+        const balanceElem = card.querySelector('.player-balance');
+        if (!balanceElem) return;
+        const currentDisplayBalance = parseInt(balanceElem.textContent || "0");
+        if (currentDisplayBalance !== balance) {
+            balanceElem.textContent = `${balance} грн`;
+
+        SoundProxy.getInstance().playSound('money');
+
+        const color = balance > currentDisplayBalance ? 'green' : 'red';
+        balanceElem.animate([
+            { transform: 'scale(1)', color: 'inherit' },
+            { transform: 'scale(1.1)', color: color},
+            { transform: 'scale(1)', color: 'inherit' }
+        ], { duration: 400 });
+
+        } 
+    }
 
     createCellsUI() {
         if (!this.board) return;
@@ -20,43 +45,38 @@ export class UIManager {
         existingCells.forEach(c => c.remove());
     
         for (let i = 0; i < 40; i++) {
-            const cellData = boardCells[i];
+            const cellData = this.boardService.getCell(i);
+            if (!cellData) continue;
+    
             const cellEl = document.createElement('div');
             cellEl.className = 'cell';
             cellEl.setAttribute('data-index', i.toString());
-            cellEl.setAttribute('data-type', cellData!.type);
+            cellEl.setAttribute('data-type', cellData.type);
             
-            let col, row;
-            if (i <= 10) { 
-                row = 11; col = 11 - i;
-            } else if (i <= 20) { 
-                col = 1; row = 11 - (i - 10);
-            } else if (i <= 30) {
-                row = 1; col = 1 + (i - 20);
-            } else { 
-                col = 11; row = 1 + (i - 30);
-            }
-    
-            cellEl.style.gridColumn = String(col);
-            cellEl.style.gridRow = String(row);
+            const pos = this.boardService.getPosition(i);
+            cellEl.style.gridColumn = String(pos.col);
+            cellEl.style.gridRow = String(pos.row);
     
             this.board.appendChild(cellEl);
         }
     }
     
-
     renderPlayerCards(players: Player[]) {
         if (!this.statsContainer) return;
         this.statsContainer.innerHTML = ''; 
+        
         players.forEach(player => {
             const playerDiv = document.createElement('div');
             playerDiv.className = 'player-card';
+            playerDiv.id = `card-player-${player.id}`;
             playerDiv.innerHTML = `
-                  <div style="display: flex; align-items: center; gap: 20px; width: 100%;">
-                <div style="width: 20px; height: 20px; border-radius: 35%; background: ${player.color}"></div>
-                <span style="font-weight: bold;">${player.name}</span>
-                <span style="font-size: 0.8rem; color: #666; margin-left: auto; white-space: nowrap;">1500 UAH</span>
-            </div>
+                <div style="display: flex; align-items: center; gap: 20px; width: 100%;">
+                    <div style="width: 20px; height: 20px; border-radius: 35%; background: ${player.color}"></div>
+                    <span class="player-name" style="font-weight: bold;">${player.name}</span>
+                    <span class="player-balance" style="font-size: 0.8rem; color: #666; margin-left: auto; white-space: nowrap;">
+                        ${player.balance} UAH
+                    </span>
+                </div>
             `;
             this.statsContainer.appendChild(playerDiv);
         });
@@ -155,6 +175,7 @@ export class UIManager {
             }
         });
     }
+
     setJailWindowActive(active: boolean) {
         const window = document.querySelector('.container-jail');
         if (window) {
@@ -193,6 +214,8 @@ export class UIManager {
         token.style.gridColumn = String(coords.col);
         token.style.gridRow = String(coords.row);
         this.updateTokenOffset(token, playerIdx);
+        SoundProxy.getInstance().playSound('move');
+
     }
 
     private updateTokenOffset(token: HTMLElement, index: number) {
@@ -229,6 +252,43 @@ export class UIManager {
                 house.className = 'house-shape';
                 houseContainer.appendChild(house);
             }
+        }
+    }
+
+    public showDealModal = (
+        senderName: string, 
+        receiverName: string, 
+        offeredCellName: string, 
+        requestedCellName: string,
+        onConfirm: () => void,
+        onCancel: () => void
+    ) => {
+        const modal = document.getElementById('deal-window');
+        const textElem = document.getElementById('deal-text');
+        if (!modal || !textElem) return;
+
+        textElem.innerHTML = `
+            <strong>${senderName}</strong> пропонує обмін:<br>
+            Ви віддаєте: <span style="color:red">${requestedCellName}</span><br>
+            Ви отримуєте: <span style="color:green">${offeredCellName}</span>
+        `;
+
+        modal.style.display = 'flex';
+
+        const confirmBtn = document.getElementById('confirm-deal-btn');
+        if (confirmBtn) {
+            confirmBtn.onclick = () => {
+                modal.style.display = 'none';
+                onConfirm();
+            };
+        }
+
+        const cancelBtn = document.getElementById('cancel-deal-btn');
+        if (cancelBtn) {
+            cancelBtn.onclick = () => {
+                modal.style.display = 'none';
+                onCancel();
+            };
         }
     }
 }

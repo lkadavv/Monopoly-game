@@ -17,14 +17,14 @@ class HouseRentStrategy implements RentCalculator {
 class RailwayRentStrategy implements RentCalculator {
     calculate(cell: any, owner: any): number {
         const count = owner.properties.filter((p: any) => p.type === 'railway').length;
-        return 25 * (count || 1);
+        return 25 * Math.pow(2, count - 1);
     }
 }
 
 class BusinessRentStrategy implements RentCalculator {
     calculate(cell: any, owner: any): number {
         const count = owner.properties.filter((p: any) => p.type === 'business').length;
-        return 25 * (count || 1);
+        return 25 * Math.pow(2, count - 1);
     }
 }
 export class Rent {
@@ -43,7 +43,7 @@ export class Rent {
 
 
     public payingRent(player: any, cell: any) {
-        if (cell.ownerIndex === undefined || cell.ownerIndex === player.index) return;
+        if (cell.ownerIndex === undefined || cell.ownerIndex === player.id) return;
 
         const owner = this.players[cell.ownerIndex];
         
@@ -55,22 +55,19 @@ export class Rent {
     }
     
     private executeTransaction(tenant: any, owner: any, amount: number) {
-        if (tenant.balance >= amount) {
-            tenant.balance -= amount;
+        if (!tenant) return;
+        tenant.balance -= amount;
+
+        if (owner) {
             owner.balance += amount;
-            
-            this.ui.updateUIBalances(this.players.map((p: any) => p.balance));
-            this.ui.addToLog(tenant.name, `сплатив ${amount} грн ${owner.name}`);
-        } else {
-            tenant.balance -= amount; 
-            owner.balance += amount; 
-    
-            this.ui.updateUIBalances(this.players.map((p: any) => p.balance));
-            this.ui.addToLog(tenant.name, `не має достатньо коштів для сплати оренди!`);
-    
-            if (this.bankruptcyManager) {
-                this.bankruptcyManager.checkFinancialCrisis(tenant.index, amount);
-            }
+            this.ui.addToLog(tenant.name, `сплатив ${amount} UAH оренди гравцю ${owner.name}`);
+        } 
+
+        if (tenant.balance <= amount) {
+            this.ui.addToLog(tenant.name, `Банкрут! Не має достатньо коштів для сплати оренди!`);
+        }
+        if (this.bankruptcyManager) {
+            this.bankruptcyManager.checkFinancialCrisis(tenant.id, amount);
         }
     }
 }
