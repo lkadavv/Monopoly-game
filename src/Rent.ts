@@ -1,5 +1,6 @@
 //Стратегія
 import { BankruptcyManager } from './BankruptcyManager';
+import { MonopolyGame } from './MonopolyGame';
 
 interface RentCalculator {
     calculate(cell: any, owner: any): number;
@@ -16,6 +17,10 @@ class HouseRentStrategy implements RentCalculator {
 
 class RailwayRentStrategy implements RentCalculator {
     calculate(cell: any, owner: any): number {
+        if (!owner || !owner.properties) {
+            return 25; 
+        }
+
         const count = owner.properties.filter((p: any) => p.type === 'railway').length;
         return 25 * Math.pow(2, count - 1);
     }
@@ -23,6 +28,10 @@ class RailwayRentStrategy implements RentCalculator {
 
 class BusinessRentStrategy implements RentCalculator {
     calculate(cell: any, owner: any): number {
+        if (!owner || !owner.properties) {
+            return 25; 
+        }
+
         const count = owner.properties.filter((p: any) => p.type === 'business').length;
         return 25 * Math.pow(2, count - 1);
     }
@@ -37,15 +46,17 @@ export class Rent {
     private bankruptcyManager: BankruptcyManager;
 
 
-    constructor(private players: any[], private ui: any, private game: any) {
+    constructor(private players: any[], private ui: any, private game: MonopolyGame) {
         this.bankruptcyManager = new BankruptcyManager(this.game, this.ui);
+        this.game = game;
     }
+
 
 
     public payingRent(player: any, cell: any) {
         if (cell.ownerIndex === undefined || cell.ownerIndex === player.id) return;
 
-        const owner = this.players[cell.ownerIndex];
+        const owner = this.game.players[cell.ownerIndex];
         
         const strategy = this.strategies[cell.type] || this.strategies['property'];
 
@@ -63,11 +74,9 @@ export class Rent {
             this.ui.addToLog(tenant.name, `сплатив ${amount} UAH оренди гравцю ${owner.name}`);
         } 
 
-        if (tenant.balance <= amount) {
-            this.ui.addToLog(tenant.name, `Банкрут! Не має достатньо коштів для сплати оренди!`);
-        }
+
         if (this.bankruptcyManager) {
-            this.bankruptcyManager.checkFinancialCrisis(tenant.id, amount);
+            this.bankruptcyManager.checkFinancialCrisis(tenant.id);
         }
     }
 }

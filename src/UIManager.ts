@@ -24,7 +24,7 @@ export class UIManager implements IPlayerObserver {
         if (!balanceElem) return;
         const currentDisplayBalance = parseInt(balanceElem.textContent || "0");
         if (currentDisplayBalance !== balance) {
-            balanceElem.textContent = `${balance} грн`;
+            balanceElem.textContent = `${balance} UAH`;
 
         SoundProxy.getInstance().playSound('money');
 

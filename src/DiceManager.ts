@@ -7,10 +7,10 @@ export class DiceManager {
 
     public async roll(): Promise<{total: number, isDouble: boolean}> {
 
-        const r1 = Math.floor(Math.random() * 6) + 1;
-        const r2 = Math.floor(Math.random() * 6) + 1;
+       const r1 = Math.floor(Math.random() * 6) + 1;
+       const r2 = Math.floor(Math.random() * 6) + 1;
        //const r1 =1;
-       // const r2 =2;
+        //const r2 =6;
 
         const isDouble = (r1 === r2);
 

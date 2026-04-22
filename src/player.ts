@@ -5,7 +5,6 @@ export class Player {
     private _balance: number = 1500;
     private _position: number = 0;
     public properties: any[] = [];
-    public bankruptcyTimer: number = 0;
     public isBankrupt: boolean = false;
 
     constructor(

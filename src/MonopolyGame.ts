@@ -90,9 +90,10 @@ export class MonopolyGame {
     
         player.balance += amount;
         this.ui.updateUIBalances(this.players.map(p => p.balance));
-    
+        this.bankruptcyManager.tryRestoreStatus(this.currentPlayerIndex);
+
         if (player.balance < 0) {
-            this.bankruptcyManager.checkFinancialCrisis(playerIndex, amount);
+            this.bankruptcyManager.checkFinancialCrisis(playerIndex);
         } else {
             if (this.gameState === GameState.BANKRUPTCY) {
                 this.gameState = GameState.WAITING_FOR_ROLL;
@@ -198,7 +199,7 @@ export class MonopolyGame {
         });
     
         sellBtn?.addEventListener('click', () => {
-            if (this.gameState === GameState.DECISION) {
+            if (this.gameState === GameState.DECISION|| this.gameState === GameState.BANKRUPTCY) {
                 this.gameState = GameState.SELECTING_FOR_SELL;
                 boardElement?.classList.add('selecting-mode');
                 this.ui.addToLog("СИСТЕМА", "Оберіть поле для продажу будинку");
@@ -207,7 +208,7 @@ export class MonopolyGame {
         });
 
         sellPropertyBtn?.addEventListener('click', () => {
-            if (this.gameState === GameState.DECISION) {
+            if (this.gameState === GameState.DECISION|| this.gameState === GameState.BANKRUPTCY) {
                 this.gameState = GameState.SELECTING_FOR_SELL_PROPERTY;
                 boardElement?.classList.add('selecting-mode');
                 this.ui.addToLog("СИСТЕМА", "Оберіть поле для проджу");
@@ -230,12 +231,21 @@ export class MonopolyGame {
         const endBtn = document.getElementById('endTurnBtn') as HTMLButtonElement;
         const dealBtn = document.getElementById('dealBtn') as HTMLButtonElement;
 
+        const player = this.players[this.currentPlayerIndex];
+        if (!player) return;
+    
+        const isBankruptcy = this.gameState === GameState.BANKRUPTCY;
+        const isDecision = this.gameState === GameState.DECISION;
+        const canSell = isDecision || isBankruptcy;
+
         if (rollBtn) rollBtn.disabled = this.gameState !== GameState.WAITING_FOR_ROLL;
         if (buyBtn) buyBtn.disabled = this.gameState !== GameState.DECISION;
-        if (sellBtn) sellBtn.disabled = this.gameState !== GameState.DECISION;
-        if (sellPropertyBtn) sellPropertyBtn.disabled = this.gameState !== GameState.DECISION;
-        if (endBtn) endBtn.disabled = this.gameState !== GameState.DECISION;
+        if (sellBtn) sellBtn.disabled = !canSell;
+        if (sellPropertyBtn) sellPropertyBtn.disabled = !canSell;
         if (dealBtn) dealBtn.disabled = this.gameState !== GameState.DECISION;
+        if (endBtn) {
+            endBtn.disabled = (this.gameState !== GameState.DECISION && !isBankruptcy) || player.balance < 0;
+        }
 
         buyBtn?.classList.toggle('active-mode', this.gameState === GameState.SELECTING_FOR_BUY);
         sellBtn?.classList.toggle('active-mode', this.gameState === GameState.SELECTING_FOR_SELL);
@@ -263,6 +273,8 @@ export class MonopolyGame {
             if (nextPlayer!.balance < 0) {
                 this.gameState = GameState.BANKRUPTCY;
                 this.ui.addToLog("СИСТЕМА", `Черга ${nextPlayer!.name}, але ви в боргу! Продайте щось.`);
+                this.bankruptcyManager.checkFinancialCrisis(this.currentPlayerIndex);
+
             } else {
                 this.gameState = GameState.WAITING_FOR_ROLL;
             }

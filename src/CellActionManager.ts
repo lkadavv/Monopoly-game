@@ -1,19 +1,24 @@
 import { UIManager } from './UIManager.js';
 import { BoardService } from './boardFacade/BoardService.js';
 import { GameState, MonopolyGame } from './MonopolyGame.js';
-import { communityCards, chanceCards } from './luckCardsData.js';
 import { PropertyManager } from './PropertyManager.js';
+import { CardDirector } from './CardsBuilder/CardDirector.js';
+import { ChanceCardBuilder, CommunityCardBuilder } from './CardsBuilder/CardBuilder.js';
+import { communityCards, chanceCards } from './CardsBuilder/luckCardsData.js';
+
 
 export class CellActionManager {
     private chanceButton: HTMLButtonElement | null = null;
     private cardDisplay: HTMLElement | null = null;
 
-    
     constructor(
         private game: MonopolyGame,  
         private ui: UIManager,
         private boardService: BoardService, 
-        private property: PropertyManager
+        private property: PropertyManager,
+        private director = new CardDirector(),
+        private chanceBuilder = new ChanceCardBuilder(),
+        private communityBuilder = new CommunityCardBuilder()
     ) {
         this.cacheElements();
     }
@@ -31,32 +36,28 @@ export class CellActionManager {
         }
         return this.game.players[index];
     }
-
     public handleCommunityChest(): void {
         const card = communityCards[Math.floor(Math.random() * communityCards.length)];
         const player = this.currentPlayer;
         
         if (!player || !card) return;
-
+    
         this.ui.showCard("Общинна скарбниця", card.description, "#007bd8");
-        
-        this.game.changePlayerBalance(this.game.currentPlayerIndex, card.amount);
-
+        this.game.changePlayerBalance(this.game.currentPlayerIndex, card.value);
+    
         this.setupCardDisplay(() => {
             this.game.gameState = player.balance >= 0 ? GameState.DECISION : GameState.BANKRUPTCY;
             this.game.updateControlButtons();
         });
     }
-
     public handleChance(): void {
         const card = chanceCards[Math.floor(Math.random() * chanceCards.length)];
         const player = this.currentPlayer;
         
         if (!player || !card) return;
-
+    
         this.ui.showCard("Шанс", card.description, "#e9162d");
-        
-        player.position = card.targetCellIndex;
+        player.position = card.value; 
         
         this.ui.updateTokenPosition(
             this.game.currentPlayerIndex, 
@@ -95,13 +96,17 @@ export class CellActionManager {
         }
     
         if (cell.type === 'property' || cell.type === 'railway' || cell.type === 'business') {
-            if (cell.ownerIndex !== undefined) {
+            if (cell.ownerIndex !== undefined && cell.ownerIndex !== -1) {
+            
                 if (cell.ownerIndex !== player.id) {
+                    const owner = this.game.players[cell.ownerIndex];
+                    
                     this.game.rentManager.payingRent(player, cell);
                     this.game.gameState = GameState.DECISION;
                 } else {
                     this.game.gameState = GameState.DECISION;
                 }
+    
             } else {
                 this.property.ableBuyingWindow(cellIndex, this.game.currentPlayerIndex);
                 return;

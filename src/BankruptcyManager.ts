@@ -13,13 +13,12 @@ export class BankruptcyManager {
         if (!player) return;
     
         if (player.balance >= 0 && this.game.getGameState() === GameState.BANKRUPTCY) {
-            player.bankruptcyTimer = 0; 
             this.game.setGameState(GameState.WAITING_FOR_ROLL);
             this.ui.addToLog("СИСТЕМА", `${player.name} погасив борги та повертається до гри!`);
         }
     }
 
-    public checkFinancialCrisis(playerId: number, amount: number): boolean {
+    public checkFinancialCrisis(playerId: number): boolean {
         const player = this.game.players[playerId];
 
         if (!player) {
@@ -34,7 +33,7 @@ export class BankruptcyManager {
         }
 
         const hasAssetsToSell = this.game.boardService.getAllCells().some((cell: any) => 
-            cell.ownerIndex === playerId && (cell.houses > 0 || !cell.isMortgaged)
+            cell.ownerIndex === playerId && (cell.houses > 0 || cell.price > 0) 
         );
 
         if (hasAssetsToSell) {
@@ -65,13 +64,16 @@ export class BankruptcyManager {
 
         player.isBankrupt = true;
         player.balance = 0;
-        this.game.winManager.checkWinner(this.game.players);
 
         const token = document.getElementById(`token-${playerIndex}`);
         if (token) token.style.display = 'none';
 
         this.ui.updateUIBalances(this.game.players.map((p: any) => p.balance));
         
-        this.game.nextTurn();
+        const hasWinner = this.game.winManager.checkWinner(this.game.players);
+
+        if (!hasWinner) {
+            this.game.endTurn();
+        }
     }
 }

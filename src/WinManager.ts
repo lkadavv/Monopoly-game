@@ -1,10 +1,14 @@
+import { GameState } from "./MonopolyGame";
 export class WinManager {
     constructor(private game: any, private ui: any) {}
 
     public checkWinner(players: any[]): boolean {
-        const activePlayers = players.filter(p => !p.isBankrupt);
+        const activePlayers = players.filter(p => p && p.isBankrupt === false);
 
+        console.log("Активних гравців залишилось:", activePlayers.length); // Перевір це в F12
+    
         if (activePlayers.length === 1) {
+            this.game.setGameState(GameState.GAME_OVER || 0);
             this.showWinModal(activePlayers[0]);
             return true;
         }
@@ -12,12 +16,21 @@ export class WinManager {
     }
 
     private showWinModal(winner: any) {
+        console.log("Спроба показати вікно перемоги для:", winner.name);
         const modal = document.getElementById('deal-window'); 
         const textElem = document.getElementById('deal-text');
-        const btnContainer = document.querySelector('.deal-buttons');
+        const btnContainer = document.querySelector('.modal-buttons');
+
+        if (!modal || !textElem || !btnContainer) {
+            console.error("Елементи модального вікна не знайдені в DOM!");
+            alert(`ПЕРЕМОГА! ГРАВЕЦЬ ${winner.name} ВИГРАВ!`);
+            return;
+        }
 
         if (modal && textElem && btnContainer) {
             modal.style.display = 'flex';
+            modal.style.zIndex = '9999';
+            modal.classList.add('active');
             
             textElem.innerHTML = `
                 <div class="win-announcement">
@@ -34,7 +47,7 @@ export class WinManager {
             restartBtn.textContent = 'Грати знову';
             
             restartBtn.addEventListener('click', () => {
-                window.location.reload();
+                window.location.href = 'auth.html'; 
             });
             
             btnContainer.appendChild(restartBtn);

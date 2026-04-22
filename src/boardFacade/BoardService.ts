@@ -15,6 +15,10 @@ export class BoardService {
         return this.data.getCell(index);
     }
 
+    public getAllCells() {
+        return this.data.getAllCells();
+    }
+
     public getBoardSize(): number {
         return this.data.getBoardSize();
     } 
